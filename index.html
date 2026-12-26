@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>OTRA أوترا — Specialty Coffee & Live Digital Pager</title>
+  <meta name="description" content="OTRA (أوترا) — قائمة القهوة المختصة الرقمية مع نظام البيجر الذكي المباشر عبر QR Code المدعوم بـ Supabase." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2314110F'/%3E%3Ccircle cx='16' cy='16' r='9' stroke='%23F7F3EE' stroke-width='2.2' fill='none'/%3E%3Cpath d='M16 7C13 11 19 21 16 25' stroke='%23C87D55' stroke-width='2.2' stroke-linecap='round' fill='none'/%3E%3C/svg%3E" />
+
+  <!-- Fonts: IBM Plex Sans Arabic & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            espresso: '#14110F',
+            cream: '#F7F3EE',
+            sand: '#E6DDD3',
+            copper: '#C87D55',
+            gold: '#D4A15C',
+          },
+          fontFamily: {
+            arabic: ['"IBM Plex Sans Arabic"', 'sans-serif'],
+            display: ['"Plus Jakarta Sans"', '"IBM Plex Sans Arabic"', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Custom Design System & Animations -->
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ==================== STICKY GLASS HEADER ==================== -->
+  <header class="glass-header sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-[72px] flex items-center justify-between gap-3">
+      <!-- Brand Logo (Custom SVG Wordmark) -->
+      <a href="#menu" data-nav="menu" class="flex items-center gap-2.5 group focus:outline-none shrink-0" aria-label="OTRA Home">
+        <div class="w-9 h-9 rounded-xl flex items-center justify-center border border-[var(--border-strong)] bg-[var(--bg-elevated)] group-hover:border-[var(--copper)] transition-colors">
+          <!-- Minimalist OTRA monogram: geometric coffee bean / arch -->
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="12" r="8.25" stroke="currentColor" stroke-width="1.8" class="text-[var(--text)]" />
+            <path d="M12 4C9.5 7.5 14.5 16.5 12 20" stroke="#C87D55" stroke-width="1.8" stroke-linecap="round" />
+          </svg>
+        </div>
+        <div class="flex flex-col leading-none">
+          <svg width="78" height="20" viewBox="0 0 96 24" fill="none" aria-label="OTRA">
+            <text x="0" y="19" fill="currentColor" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="21" letter-spacing="4.2">OTRA</text>
+          </svg>
+          <span class="text-[11px] font-medium text-[var(--copper)] mt-0.5 tracking-wide" data-i18n-brand="sub">أوترا · قهوة مختصة</span>
+        </div>
+      </a>
+
+      <!-- Primary Desktop Segmented Nav -->
+      <nav class="hidden md:flex items-center gap-1 p-1 rounded-full bg-[var(--bg-surface)] border border-[var(--border)]" aria-label="Primary Navigation">
+        <button data-nav="menu" class="nav-tab px-4 py-1.5 rounded-full text-sm font-medium transition-all" data-i18n="navMenu">القائمة</button>
+        <button data-nav="pager" class="nav-tab px-4 py-1.5 rounded-full text-sm font-medium transition-all flex items-center gap-2">
+          <span data-i18n="navPager">البيجر</span>
+          <span id="nav-pager-dot" class="hidden w-2 h-2 rounded-full bg-[var(--copper)] beacon-dot"></span>
+        </button>
+        <button data-nav="barista" class="nav-tab px-4 py-1.5 rounded-full text-sm font-medium transition-all flex items-center gap-2">
+          <span data-i18n="navBarista">لوحة الباريستا</span>
+          <span id="nav-barista-count" class="hidden min-w-[20px] h-5 px-1.5 rounded-full text-[11px] font-bold bg-[var(--copper)] text-white flex items-center justify-center tabular-nums">0</span>
+        </button>
+      </nav>
+
+      <!-- Right Actions: Mode Badge, Language, Theme, Cart -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <!-- Connection Status Indicator -->
+        <button id="conn-badge" class="hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border border-[var(--border)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--copper)] transition-colors" title="Database Status">
+          <span id="conn-dot" class="w-1.5 h-1.5 rounded-full bg-[var(--amber)] beacon-dot"></span>
+          <span id="conn-label">وضع المعاينة</span>
+        </button>
+
+        <!-- Language Switcher (AR / EN) -->
+        <button id="lang-toggle" class="h-9 px-2.5 rounded-full border border-[var(--border)] bg-[var(--bg-surface)] hover:border-[var(--border-strong)] text-xs font-semibold text-[var(--text)] transition-colors" aria-label="Toggle Language">
+          EN
+        </button>
+
+        <!-- Theme Toggle (Dark / Light) -->
+        <button id="theme-toggle" class="w-9 h-9 rounded-full border border-[var(--border)] bg-[var(--bg-surface)] hover:border-[var(--border-strong)] flex items-center justify-center text-[var(--text)] transition-colors" aria-label="Toggle Theme">
+          <svg id="theme-icon-sun" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <svg id="theme-icon-moon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+
+        <!-- Cart Trigger -->
+        <button id="header-cart-btn" class="relative h-9 px-3 rounded-full btn-copper flex items-center gap-1.5 text-sm font-semibold" aria-label="Open Cart">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <path d="M16 10a4 4 0 0 1-8 0"></path>
+          </svg>
+          <span id="header-cart-count" class="tabular-nums text-xs font-bold">0</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Secondary Nav Strip -->
+    <div class="md:hidden px-4 pb-2.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+      <button data-nav="menu" class="nav-tab-mobile flex-1 min-w-fit px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all text-center" data-i18n="navMenu">القائمة</button>
+      <button data-nav="pager" class="nav-tab-mobile flex-1 min-w-fit px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all flex items-center justify-center gap-1.5">
+        <span data-i18n="navPager">البيجر</span>
+        <span id="mobile-pager-dot" class="hidden w-1.5 h-1.5 rounded-full bg-[var(--copper)] beacon-dot"></span>
+      </button>
+      <button data-nav="barista" class="nav-tab-mobile flex-1 min-w-fit px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all flex items-center justify-center gap-1.5">
+        <span data-i18n="navBarista">الباريستا</span>
+        <span id="mobile-barista-count" class="hidden px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-[var(--copper)] text-white tabular-nums">0</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Context Banner (Table # or Demo Mode Notice) -->
+  <div id="context-banner" class="hidden border-b border-[var(--border)] bg-[var(--bg-surface)]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div id="table-context-pill" class="hidden items-center gap-2 font-semibold text-[var(--copper)]">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+          <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+          <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+          <path d="M14 14h3v3h-3zM20 14v.01M20 20h.01M17 20h.01"></path>
+        </svg>
+        <span id="table-context-text"></span>
+      </div>
+      <div id="demo-context-hint" class="text-[var(--text-secondary)] flex items-center gap-2">
+        <span class="w-1.5 h-1.5 rounded-full bg-[var(--copper)]"></span>
+        <span data-i18n="supabaseBannerDemo">وضع المعاينة الفوري مفعّل — افتح لوحة الباريستا وجرّب تحديث الطلب لترى البيجر مباشرة!</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="flex-1 w-full">
+
+    <!-- ==================== VIEW 1: CUSTOMER MENU ==================== -->
+    <section id="view-menu" class="view-enter">
+      <!-- Editorial Hero Showcase -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 sm:pt-7 pb-4">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-stretch">
+          <!-- Primary Hero Visual Card -->
+          <div class="lg:col-span-8 relative rounded-[1.75rem] overflow-hidden min-h-[300px] sm:min-h-[360px] flex flex-col justify-end border border-[var(--border)] shadow-[var(--shadow-md)]">
+            <img src="./assets/images/cortado-espresso.jpg" alt="OTRA Specialty Espresso on brushed copper tray" class="absolute inset-0 w-full h-full object-cover" />
+            <div class="hero-scrim absolute inset-0"></div>
+            <div class="relative z-10 p-6 sm:p-9 max-w-2xl">
+              <p class="text-xs sm:text-sm font-medium text-[#E4B570] tracking-wide mb-2.5" data-i18n="heroEyebrow">
+                الرياض · قهوة مختصة محمصة بعناية
+              </p>
+              <h1 class="text-3xl sm:text-4xl lg:text-[2.75rem] font-bold text-[#F7F3EE] leading-[1.2] whitespace-pre-line mb-3" data-i18n="heroTitle">
+                كل فنجان يبدأ بهدوء،
+                ويصلك في اللحظة المثالية.
+              </h1>
+              <p class="text-sm sm:text-base text-[#E6DDD3]/90 leading-relaxed max-w-xl mb-6" data-i18n="heroSubtitle">
+                تصفح قائمة أوترا، خصص مشروبك بدقة، واستلم إشعار البيجر الرقمي الفوري على هاتفك لحظة جاهزية طلبك.
+              </p>
+              <div class="flex flex-wrap items-center gap-3">
+                <a href="#menu-section" class="btn-copper px-5 py-2.5 rounded-full text-sm font-semibold inline-flex items-center gap-2">
+                  <span data-i18n="heroCtaMenu">استكشف القائمة</span>
+                  <svg class="w-4 h-4 rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                    <path d="M5 12h14M13 6l6 6-6 6"></path>
+                  </svg>
+                </a>
+                <button data-nav="pager" class="px-5 py-2.5 rounded-full text-sm font-semibold text-[#F7F3EE] bg-white/12 hover:bg-white/20 backdrop-blur-md border border-white/20 transition-all inline-flex items-center gap-2">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                    <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                    <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                  </svg>
+                  <span data-i18n="heroCtaPager">متابعة طلبي</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Side Featured Signature Card -->
+          <div id="hero-featured-card" class="lg:col-span-4 relative rounded-[1.75rem] overflow-hidden min-h-[260px] sm:min-h-[360px] border border-[var(--border)] shadow-[var(--shadow-md)] cursor-pointer group">
+            <img src="./assets/images/spanish-latte.jpg" alt="OTRA Spanish Latte" class="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
+            <div class="hero-scrim absolute inset-0"></div>
+            <div class="relative z-10 h-full p-6 flex flex-col justify-between">
+              <div class="flex items-center justify-between">
+                <span class="px-3 py-1 rounded-full text-xs font-semibold bg-[#14110F]/65 text-[#F7F3EE] backdrop-blur-md border border-white/15">
+                  #1 Signature
+                </span>
+                <span id="hero-sig-price" class="px-3 py-1 rounded-full text-xs font-bold bg-[#C87D55] text-white tabular-nums">
+                  24 ر.س
+                </span>
+              </div>
+              <div>
+                <p class="text-xs font-medium text-[#E6DDD3]/80 mb-1 font-display">OTRA SPANISH LATTE</p>
+                <h2 class="text-xl font-bold text-[#F7F3EE] mb-1.5" id="hero-sig-name">لاتيه أوترا الإسباني</h2>
+                <p class="text-xs text-[#E6DDD3]/85 leading-relaxed mb-4" id="hero-sig-desc">
+                  دبل إسبريسو متوازن مع حليب مكثف مكرمل وحليب مخملي بارد أو ساخن.
+                </p>
+                <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#E4B570] group-hover:translate-x-1 rtl:group-hover:-translate-x-1 transition-transform">
+                  <span data-i18n="addToOrder">تخصيص وإضافة</span>
+                  <svg class="w-3.5 h-3.5 rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <path d="M5 12h14M13 6l6 6-6 6"></path>
+                  </svg>
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sticky Category Bar & Search -->
+      <div id="menu-section" class="glass-sticky sticky top-[104px] md:top-[72px] z-30 mt-3">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+          <div id="category-bar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 sm:pb-0" role="tablist" aria-label="Menu Categories">
+            <!-- Rendered by app.js -->
+          </div>
+          <div class="relative sm:w-72 shrink-0">
+            <svg class="w-4 h-4 text-[var(--text-muted)] absolute top-1/2 -translate-y-1/2 start-3.5 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input id="menu-search" type="search" class="w-full h-10 ps-10 pe-4 rounded-full text-sm bg-[var(--bg-surface)] border border-[var(--border)] focus:border-[var(--copper)] focus:outline-none text-[var(--text)] placeholder:text-[var(--text-muted)] transition-colors" data-i18n-placeholder="searchPlaceholder" placeholder="ابحث عن مشروبك المفضل..." />
+          </div>
+        </div>
+      </div>
+
+      <!-- Product Grid -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-7 pb-32">
+        <div id="menu-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+          <!-- Rendered dynamically by js/app.js -->
+        </div>
+        <div id="menu-empty" class="hidden py-16 text-center">
+          <p class="text-[var(--text-muted)] text-sm" data-i18n="noResults">لا توجد منتجات مطابقة لبحثك.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: LIVE DIGITAL PAGER ==================== -->
+    <section id="view-pager" class="hidden view-enter max-w-4xl mx-auto px-4 sm:px-6 py-8 pb-28">
+      <!-- Active Pager Display -->
+      <div id="pager-active-panel" class="hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h1 class="text-2xl sm:text-3xl font-bold text-[var(--text)]" data-i18n="pagerTitle">البيجر الرقمي المباشر</h1>
+            <p class="text-sm text-[var(--text-secondary)] mt-1" data-i18n="pagerSubtitle">
+              أبقِ هذه الشاشة مفتوحة — سيهتز هاتفك ويرن جرس أوترا فور جاهزية طلبك.
+            </p>
+          </div>
+          <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold border border-[var(--border)] bg-[var(--bg-elevated)] text-[var(--success)]">
+            <span class="w-2 h-2 rounded-full bg-[var(--success)] beacon-dot"></span>
+            <span data-i18n="pagerLiveConnected">مزامنة لحظية مفعّلة</span>
+          </span>
+        </div>
+
+        <!-- Core Animated Pager Badge Card -->
+        <div id="pager-card" class="surface-card rounded-[2rem] p-6 sm:p-10 text-center relative overflow-hidden">
+          <!-- Subtle ambient copper halo -->
+          <div id="pager-glow" class="absolute -top-24 left-1/2 -translate-x-1/2 w-80 h-80 rounded-full blur-3xl opacity-25 pointer-events-none" style="background: var(--copper);"></div>
+
+          <div class="relative z-10 flex flex-col items-center">
+            <!-- Animated Disc Badge -->
+            <div class="relative my-5 w-44 h-44 sm:w-52 sm:h-52 flex items-center justify-center">
+              <div id="pager-ring-1" class="pager-ring"></div>
+              <div id="pager-ring-2" class="pager-ring delay"></div>
+              <div id="pager-disc" class="w-full h-full rounded-full flex flex-col items-center justify-center border-2 border-[var(--copper)] bg-[var(--bg-surface)] shadow-[var(--shadow-lg)] transition-all duration-500">
+                <span class="text-xs font-bold tracking-[0.26em] text-[var(--copper)] font-display">OTRA</span>
+                <span id="pager-order-number" class="text-4xl sm:text-5xl font-extrabold font-display tabular-nums text-[var(--text)] mt-1">#101</span>
+                <span id="pager-location-chip" class="mt-2 px-3 py-0.5 rounded-full text-[11px] font-semibold bg-[var(--bg-elevated)] border border-[var(--border)] text-[var(--text-secondary)]"></span>
+              </div>
+            </div>
+
+            <!-- Live Status Headline -->
+            <h2 id="pager-status-title" class="text-xl sm:text-2xl font-bold text-[var(--text)] mt-2"></h2>
+            <p id="pager-status-sub" class="text-sm text-[var(--text-secondary)] mt-1 max-w-md"></p>
+
+            <!-- 3-Step Live Tracker -->
+            <div class="w-full max-w-xl mt-8 pt-6 border-t border-[var(--border)]">
+              <div class="flex items-center justify-between gap-2 sm:gap-3">
+                <!-- Step 1 -->
+                <div class="flex flex-col items-center gap-2 min-w-[78px]" data-step="1">
+                  <div id="step-circle-1" class="w-10 h-10 rounded-full flex items-center justify-center border-2 text-sm font-bold transition-all duration-300">1</div>
+                  <span class="text-[11px] sm:text-xs font-semibold text-center leading-tight" data-i18n="pagerStep1">تم استلام الطلب</span>
+                </div>
+                <div class="step-connector mb-6">
+                  <div id="step-line-1" class="step-connector-fill" style="width: 0%;"></div>
+                </div>
+                <!-- Step 2 -->
+                <div class="flex flex-col items-center gap-2 min-w-[78px]" data-step="2">
+                  <div id="step-circle-2" class="w-10 h-10 rounded-full flex items-center justify-center border-2 text-sm font-bold transition-all duration-300">2</div>
+                  <span class="text-[11px] sm:text-xs font-semibold text-center leading-tight" data-i18n="pagerStep2">جاري التحضير</span>
+                </div>
+                <div class="step-connector mb-6">
+                  <div id="step-line-2" class="step-connector-fill" style="width: 0%;"></div>
+                </div>
+                <!-- Step 3 -->
+                <div class="flex flex-col items-center gap-2 min-w-[78px]" data-step="3">
+                  <div id="step-circle-3" class="w-10 h-10 rounded-full flex items-center justify-center border-2 text-sm font-bold transition-all duration-300">3</div>
+                  <span class="text-[11px] sm:text-xs font-semibold text-center leading-tight" data-i18n="pagerStep3">طلبك جاهز!</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Interactive Alert Controls -->
+            <div class="flex flex-wrap items-center justify-center gap-2.5 mt-8">
+              <button id="btn-enable-sound" class="btn-ghost px-4 py-2 rounded-full text-xs sm:text-sm font-semibold inline-flex items-center gap-2">
+                <svg class="w-4 h-4 text-[var(--copper)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                  <path d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+                </svg>
+                <span id="sound-btn-label" data-i18n="pagerSoundEnable">تفعيل جرس التنبيه الصوتي</span>
+              </button>
+              <button id="btn-test-alert" class="btn-copper px-4 py-2 rounded-full text-xs sm:text-sm font-semibold inline-flex items-center gap-2">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                  <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                  <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                </svg>
+                <span data-i18n="pagerTestAlert">معاينة تنبيه الجاهزية</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Order Summary & Shareable QR -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-5">
+          <div class="md:col-span-7 surface-card rounded-[1.5rem] p-5 sm:p-6">
+            <h3 class="text-base font-bold text-[var(--text)] mb-4" data-i18n="pagerOrderDetails">تفاصيل الطلب</h3>
+            <div id="pager-items-list" class="space-y-3"></div>
+            <div id="pager-notes-wrap" class="hidden mt-4 p-3 rounded-xl bg-[var(--bg-surface)] border border-[var(--border)] text-xs text-[var(--text-secondary)]"></div>
+            <div class="mt-5 pt-4 border-t border-[var(--border)] flex items-center justify-between">
+              <span class="text-sm text-[var(--text-secondary)]" data-i18n="total">الإجمالي</span>
+              <span id="pager-total-price" class="text-lg font-bold text-[var(--text)] tabular-nums">0 ر.س</span>
+            </div>
+            <button data-nav="menu" class="btn-ghost w-full mt-4 py-2.5 rounded-full text-sm font-semibold" data-i18n="pagerNewOrder">طلب جديد من القائمة</button>
+          </div>
+
+          <div class="md:col-span-5 surface-card rounded-[1.5rem] p-5 sm:p-6 flex flex-col items-center justify-center text-center">
+            <h3 class="text-sm font-bold text-[var(--text)] mb-3" data-i18n="pagerShareQr">رمز تتبع الطلب (QR)</h3>
+            <div id="pager-qr-box" class="qr-preview-box p-3 rounded-2xl bg-[#FFFDFB] border border-[var(--border)] shadow-sm"></div>
+            <p id="pager-qr-url-label" class="text-[11px] font-mono text-[var(--text-muted)] mt-3 break-all max-w-[220px]"></p>
+            <button id="pager-copy-link-btn" class="btn-ghost mt-3 px-4 py-1.5 rounded-full text-xs font-semibold" data-i18n="qrCopyLink">نسخ الرابط</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Empty / Order Lookup State -->
+      <div id="pager-empty-panel" class="surface-card rounded-[2rem] p-8 sm:p-12 text-center">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-[var(--copper-soft)] text-[var(--copper)] flex items-center justify-center mb-5">
+          <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+          </svg>
+        </div>
+        <h1 class="text-2xl font-bold text-[var(--text)]" data-i18n="pagerEmptyTitle">لا يوجد طلب نشط حالياً</h1>
+        <p class="text-sm text-[var(--text-secondary)] max-w-md mx-auto mt-2" data-i18n="pagerEmptySub">
+          أرسل طلباً جديداً من القائمة أو امسح رمز QR الموجود على الفاتورة.
+        </p>
+
+        <form id="pager-lookup-form" class="mt-7 max-w-sm mx-auto flex gap-2">
+          <input id="pager-lookup-input" type="text" class="flex-1 h-11 px-4 rounded-full bg-[var(--bg-surface)] border border-[var(--border)] focus:border-[var(--copper)] focus:outline-none text-sm text-[var(--text)] text-center font-semibold tabular-nums" data-i18n-placeholder="pagerLookupPlaceholder" placeholder="مثال: 101" />
+          <button type="submit" class="btn-copper px-5 h-11 rounded-full text-sm font-semibold shrink-0" data-i18n="pagerLookupBtn">تتبع</button>
+        </form>
+
+        <p class="text-xs text-[var(--text-muted)] mt-4" data-i18n="pagerLookupLabel">أو أدخل رقم الطلب للتتبع</p>
+
+        <div id="pager-quick-demos" class="mt-5 flex flex-wrap justify-center gap-2"></div>
+
+        <button data-nav="menu" class="btn-ghost mt-7 px-6 py-2.5 rounded-full text-sm font-semibold" data-i18n="heroCtaMenu">استكشف القائمة</button>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: BARISTA DASHBOARD & QR STUDIO ==================== -->
+    <section id="view-barista" class="hidden view-enter max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-7 pb-28">
+      <!-- Header -->
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+        <div>
+          <h1 class="text-2xl sm:text-3xl font-bold text-[var(--text)]" data-i18n="baristaTitle">لوحة الباريستا المباشرة</h1>
+          <p class="text-sm text-[var(--text-secondary)] mt-1" data-i18n="baristaSubtitle">
+            إدارة الطلبات الواردة وتنبيه هواتف العملاء فورياً بضغطة واحدة.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button id="btn-quick-counter-order" class="btn-copper px-4 py-2.5 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap" data-i18n="quickCounterBtn">
+            + طلب كاونتر سريع (QR)
+          </button>
+        </div>
+      </div>
+
+      <!-- Barista Inner Tabs -->
+      <div class="flex items-center gap-2 border-b border-[var(--border)] mb-6 overflow-x-auto no-scrollbar">
+        <button data-btab="queue" class="barista-tab px-4 py-2.5 text-sm font-semibold border-b-2 transition-colors whitespace-nowrap" data-i18n="tabQueue">طلبات القهوة</button>
+        <button data-btab="qr" class="barista-tab px-4 py-2.5 text-sm font-semibold border-b-2 transition-colors whitespace-nowrap" data-i18n="tabQrStudio">استوديو رموز QR</button>
+        <button data-btab="setup" class="barista-tab px-4 py-2.5 text-sm font-semibold border-b-2 transition-colors whitespace-nowrap" data-i18n="tabSetup">إعداد Supabase</button>
+      </div>
+
+      <!-- Sub-panel A: Live Queue -->
+      <div id="btab-queue" class="space-y-6">
+        <!-- Stats Row -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          <div class="surface-card rounded-2xl p-4 sm:p-5">
+            <p class="text-xs text-[var(--text-muted)] font-medium" data-i18n="statPending">بانتظار التحضير</p>
+            <p id="stat-received" class="text-2xl sm:text-3xl font-bold font-display tabular-nums text-[var(--copper)] mt-1">0</p>
+          </div>
+          <div class="surface-card rounded-2xl p-4 sm:p-5">
+            <p class="text-xs text-[var(--text-muted)] font-medium" data-i18n="statPreparing">جاري التحضير</p>
+            <p id="stat-preparing" class="text-2xl sm:text-3xl font-bold font-display tabular-nums text-[var(--amber)] mt-1">0</p>
+          </div>
+          <div class="surface-card rounded-2xl p-4 sm:p-5">
+            <p class="text-xs text-[var(--text-muted)] font-medium" data-i18n="statReady">جاهز للاستلام</p>
+            <p id="stat-ready" class="text-2xl sm:text-3xl font-bold font-display tabular-nums text-[var(--success)] mt-1">0</p>
+          </div>
+          <div class="surface-card rounded-2xl p-4 sm:p-5">
+            <p class="text-xs text-[var(--text-muted)] font-medium" data-i18n="statDone">مكتمل اليوم</p>
+            <p id="stat-completed" class="text-2xl sm:text-3xl font-bold font-display tabular-nums text-[var(--text)] mt-1">0</p>
+          </div>
+        </div>
+
+        <!-- Queue Filter Pills -->
+        <div id="queue-filters" class="flex items-center gap-2 overflow-x-auto no-scrollbar">
+          <button data-qfilter="active" class="qfilter-pill cat-pill active" data-i18n="filterAll">النشطة</button>
+          <button data-qfilter="received" class="qfilter-pill cat-pill" data-i18n="filterReceived">جديد</button>
+          <button data-qfilter="preparing" class="qfilter-pill cat-pill" data-i18n="filterPreparing">قيد التحضير</button>
+          <button data-qfilter="ready" class="qfilter-pill cat-pill" data-i18n="filterReady">جاهز</button>
+          <button data-qfilter="completed" class="qfilter-pill cat-pill" data-i18n="filterCompleted">مكتمل</button>
+        </div>
+
+        <!-- Orders Grid -->
+        <div id="barista-orders-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5"></div>
+        <div id="barista-empty" class="hidden py-16 text-center surface-card rounded-2xl">
+          <p class="text-sm text-[var(--text-muted)]" data-i18n="emptyQueue">لا توجد طلبات في هذه القائمة حالياً.</p>
+        </div>
+      </div>
+
+      <!-- Sub-panel B: QR Code Studio -->
+      <div id="btab-qr" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- 1. Table Menu QR Generator -->
+        <div class="surface-card rounded-[1.75rem] p-6 sm:p-7 flex flex-col">
+          <div class="mb-5">
+            <h2 class="text-xl font-bold text-[var(--text)]" data-i18n="qrTableTitle">مولّد QR للطاولات</h2>
+            <p class="text-sm text-[var(--text-secondary)] mt-1" data-i18n="qrTableSub">
+              اطبع بطاقات طاولات أوترا الفاخرة ليفتح العميل المنيو مباشرة برقم طاولته.
+            </p>
+          </div>
+
+          <div class="flex items-center gap-3 mb-5">
+            <label for="qr-table-input" class="text-sm font-medium text-[var(--text)] shrink-0" data-i18n="qrTableInput">اختر رقم الطاولة</label>
+            <input id="qr-table-input" type="number" min="1" max="50" value="1" class="w-24 h-10 px-3 rounded-xl bg-[var(--bg-surface)] border border-[var(--border)] focus:border-[var(--copper)] focus:outline-none text-center font-bold tabular-nums text-[var(--text)]" />
+            <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
+              <button data-qtable="1" class="btn-ghost px-2.5 py-1 rounded-lg text-xs font-semibold tabular-nums">1</button>
+              <button data-qtable="5" class="btn-ghost px-2.5 py-1 rounded-lg text-xs font-semibold tabular-nums">5</button>
+              <button data-qtable="12" class="btn-ghost px-2.5 py-1 rounded-lg text-xs font-semibold tabular-nums">12</button>
+              <button data-qtable="20" class="btn-ghost px-2.5 py-1 rounded-lg text-xs font-semibold tabular-nums">20</button>
+            </div>
+          </div>
+
+          <!-- Branded Live Preview Card -->
+          <div class="rounded-3xl bg-[#14110F] border border-[#C87D55]/40 p-6 text-center flex flex-col items-center justify-center flex-1 shadow-[var(--shadow-md)]">
+            <p class="font-display font-extrabold tracking-[0.28em] text-[#F7F3EE] text-lg">OTRA</p>
+            <p class="text-[11px] text-[#C87D55] mt-0.5 mb-4">أوترا · قهوة مختصة</p>
+            <div id="qr-table-preview" class="qr-preview-box bg-[#FFFDFB] p-3.5 rounded-2xl shadow-lg"></div>
+            <span id="qr-table-badge" class="mt-4 px-4 py-1.5 rounded-full bg-[#C87D55] text-white text-xs font-bold tabular-nums">طاولة رقم 1</span>
+            <p id="qr-table-url" class="text-[11px] font-mono text-[#93877D] mt-2.5 break-all max-w-xs"></p>
+          </div>
+
+          <div class="flex flex-wrap gap-2.5 mt-5">
+            <button id="btn-download-table-qr" class="btn-copper flex-1 py-2.5 rounded-full text-sm font-semibold" data-i18n="qrDownloadBtn">تحميل البطاقة (PNG)</button>
+            <a id="btn-open-table-qr" href="?table=1" target="_blank" class="btn-ghost px-5 py-2.5 rounded-full text-sm font-semibold text-center" data-i18n="qrOpenLinkBtn">فتح الرابط</a>
+          </div>
+          <p class="text-[11px] text-[var(--text-muted)] text-center mt-2" data-i18n="qrHintPrint">جاهزة للطباعة بدقة عالية (PNG)</p>
+        </div>
+
+        <!-- 2. Takeaway Pager QR Generator -->
+        <div class="surface-card rounded-[1.75rem] p-6 sm:p-7 flex flex-col">
+          <div class="mb-5">
+            <h2 class="text-xl font-bold text-[var(--text)]" data-i18n="qrPagerTitle">مولّد QR للبيجر السفري</h2>
+            <p class="text-sm text-[var(--text-secondary)] mt-1" data-i18n="qrPagerSub">
+              للطلبات السريعة من الكاشير — يمسح العميل الرمز ليحمل البيجر على هاتفه.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5">
+            <select id="qr-order-select" class="h-10 px-3 rounded-xl bg-[var(--bg-surface)] border border-[var(--border)] focus:border-[var(--copper)] focus:outline-none text-sm text-[var(--text)]">
+              <option value="">اختر طلباً حالياً...</option>
+            </select>
+            <input id="qr-order-input" type="text" value="101" class="h-10 px-3 rounded-xl bg-[var(--bg-surface)] border border-[var(--border)] focus:border-[var(--copper)] focus:outline-none text-center font-bold tabular-nums text-[var(--text)]" data-i18n-placeholder="qrPagerCustomPlaceholder" placeholder="رقم الطلب (مثال: 104)" />
+          </div>
+
+          <!-- Branded Live Preview Card -->
+          <div class="rounded-3xl bg-[#14110F] border border-[#D4A15C]/40 p-6 text-center flex flex-col items-center justify-center flex-1 shadow-[var(--shadow-md)]">
+            <p class="font-display font-extrabold tracking-[0.28em] text-[#F7F3EE] text-lg">OTRA PAGER</p>
+            <p class="text-[11px] text-[#D4A15C] mt-0.5 mb-4">امسح الرمز لتتبع طلبك مباشرة</p>
+            <div id="qr-pager-preview" class="qr-preview-box bg-[#FFFDFB] p-3.5 rounded-2xl shadow-lg"></div>
+            <span id="qr-pager-badge" class="mt-4 px-4 py-1.5 rounded-full bg-[#D4A15C] text-[#14110F] text-xs font-extrabold tabular-nums">OTRA #101</span>
+            <p id="qr-pager-url" class="text-[11px] font-mono text-[#93877D] mt-2.5 break-all max-w-xs"></p>
+          </div>
+
+          <div class="flex flex-wrap gap-2.5 mt-5">
+            <button id="btn-download-pager-qr" class="btn-copper flex-1 py-2.5 rounded-full text-sm font-semibold" data-i18n="qrDownloadBtn">تحميل البطاقة (PNG)</button>
+            <button id="btn-copy-pager-qr" class="btn-ghost px-5 py-2.5 rounded-full text-sm font-semibold" data-i18n="qrCopyLink">نسخ الرابط</button>
+          </div>
+          <p class="text-[11px] text-[var(--text-muted)] text-center mt-2" data-i18n="qrHintPrint">جاهزة للطباعة بدقة عالية (PNG)</p>
+        </div>
+      </div>
+
+      <!-- Sub-panel C: Supabase Setup Guide -->
+      <div id="btab-setup" class="hidden space-y-5">
+        <div class="surface-card rounded-[1.75rem] p-6 sm:p-7">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div>
+              <h2 class="text-xl font-bold text-[var(--text)]">Supabase Integration Guide</h2>
+              <p class="text-sm text-[var(--text-secondary)] mt-1">
+                Paste your credentials in <code class="px-1.5 py-0.5 rounded bg-[var(--bg-surface)] text-[var(--copper)] font-mono text-xs">js/config.js</code> and run the SQL schema below in your Supabase SQL Editor.
+              </p>
+            </div>
+            <span id="setup-mode-pill" class="px-3 py-1 rounded-full text-xs font-semibold status-received">Demo Sync Mode</span>
+          </div>
+
+          <ol class="text-sm text-[var(--text-secondary)] space-y-2 list-decimal list-inside mb-5">
+            <li>Create a project at <strong>supabase.com</strong> → Open <strong>SQL Editor</strong>.</li>
+            <li>Copy and run the full SQL schema from <code class="font-mono text-xs text-[var(--copper)]">supabase/schema.sql</code> (includes Realtime publication + RLS + menu seed).</li>
+            <li>Go to <strong>Project Settings → API</strong> and copy your <strong>Project URL</strong> &amp; <strong>anon public key</strong>.</li>
+            <li>Update <code class="font-mono text-xs text-[var(--copper)]">SUPABASE_URL</code> and <code class="font-mono text-xs text-[var(--copper)]">SUPABASE_ANON_KEY</code> inside <code class="font-mono text-xs text-[var(--copper)]">js/config.js</code>.</li>
+          </ol>
+
+          <div class="relative rounded-2xl bg-[#0F0C0B] border border-[var(--border)] overflow-hidden" dir="ltr">
+            <div class="flex items-center justify-between px-4 py-2.5 border-b border-white/10 text-xs text-[#C8BEB4]">
+              <span class="font-mono">supabase/schema.sql (Quick Snippet)</span>
+              <button id="btn-copy-sql" class="px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 text-white font-medium transition-colors">Copy SQL</button>
+            </div>
+            <pre id="sql-snippet-block" class="p-4 text-xs font-mono text-[#E6DDD3] overflow-x-auto leading-relaxed"><code>CREATE EXTENSION IF NOT EXISTS "pgcrypto";
+
+CREATE TABLE IF NOT EXISTS public.menu_items (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  name_ar TEXT NOT NULL,
+  name_en TEXT NOT NULL,
+  description_ar TEXT DEFAULT '',
+  category TEXT NOT NULL,
+  price NUMERIC(10,2) NOT NULL,
+  calories INTEGER DEFAULT 0,
+  image_url TEXT DEFAULT '',
+  is_available BOOLEAN DEFAULT true
+);
+
+CREATE SEQUENCE IF NOT EXISTS public.order_number_seq START WITH 101;
+CREATE TABLE IF NOT EXISTS public.orders (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  order_number INTEGER UNIQUE DEFAULT nextval('public.order_number_seq'),
+  table_number INTEGER,
+  items JSONB NOT NULL DEFAULT '[]'::jsonb,
+  total_price NUMERIC(10,2) NOT NULL,
+  notes TEXT DEFAULT '',
+  status TEXT DEFAULT 'received'
+    CHECK (status IN ('received','preparing','ready','completed')),
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+ALTER PUBLICATION supabase_realtime ADD TABLE public.orders;
+ALTER TABLE public.orders REPLICA IDENTITY FULL;</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="border-t border-[var(--border)] py-6 mt-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[var(--text-muted)]">
+      <div class="flex items-center gap-2">
+        <span class="font-display font-bold tracking-[0.2em] text-[var(--text)]">OTRA</span>
+        <span>·</span>
+        <span data-i18n="footerNote">© 2026 أوترا للقهوة المختصة. جميع الحقوق محفوظة.</span>
+      </div>
+      <span class="font-display tracking-wide">Supabase Realtime · QR Pager System</span>
+    </div>
+  </footer>
+
+  <!-- ==================== FLOATING BOTTOM CART BAR ==================== -->
+  <div id="floating-cart-bar" class="floating-cart fixed bottom-4 inset-x-4 z-40 max-w-lg mx-auto">
+    <button id="floating-cart-btn" class="w-full btn-copper rounded-full p-2 ps-4 pe-5 shadow-[var(--shadow-lg)] flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <span id="float-cart-count" class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center text-sm font-extrabold tabular-nums">0</span>
+        <span class="text-sm font-bold" data-i18n="viewCart">عرض السلة</span>
+      </div>
+      <span id="float-cart-total" class="text-sm font-extrabold tabular-nums">0 ر.س</span>
+    </button>
+  </div>
+
+  <!-- ==================== PRODUCT CUSTOMIZATION MODAL ==================== -->
+  <div id="custom-modal-backdrop" class="backdrop-fade fixed inset-0 z-[70] flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div id="custom-modal-sheet" class="modal-sheet w-full sm:max-w-lg max-h-[90vh] bg-[var(--bg-elevated)] border border-[var(--border)] rounded-t-[2rem] sm:rounded-[2rem] shadow-[var(--shadow-lg)] flex flex-col overflow-hidden">
+      <!-- Image header -->
+      <div class="relative h-48 sm:h-52 shrink-0 overflow-hidden bg-[var(--bg-surface)]">
+        <img id="modal-item-img" src="" alt="" class="w-full h-full object-cover" />
+        <div class="absolute inset-0 bg-gradient-to-t from-black/65 via-black/10 to-transparent"></div>
+        <button id="modal-close-btn" class="absolute top-3.5 end-3.5 w-9 h-9 rounded-full bg-black/50 text-white backdrop-blur-md flex items-center justify-center hover:bg-black/75 transition-colors" aria-label="Close">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+        <div class="absolute bottom-3.5 inset-x-5 flex items-end justify-between gap-2 text-white">
+          <div>
+            <h3 id="modal-item-name" class="text-xl font-bold leading-snug"></h3>
+            <p id="modal-item-meta" class="text-xs text-white/80 mt-0.5 tabular-nums"></p>
+          </div>
+          <span id="modal-item-base-price" class="px-3 py-1 rounded-full bg-black/45 backdrop-blur-md text-xs font-bold tabular-nums"></span>
+        </div>
+      </div>
+
+      <!-- Scrollable Options -->
+      <div class="p-5 sm:p-6 overflow-y-auto space-y-5 flex-1">
+        <p id="modal-item-desc" class="text-sm text-[var(--text-secondary)] leading-relaxed"></p>
+
+        <!-- Temperature -->
+        <div id="opt-group-temp" class="space-y-2">
+          <h4 class="text-xs font-bold text-[var(--text-muted)] uppercase tracking-wider" data-i18n="optTemp">درجة الحرارة</h4>
+          <div id="opt-temp-choices" class="grid grid-cols-2 gap-2"></div>
+        </div>
+
+        <!-- Size -->
+        <div id="opt-group-size" class="space-y-2">
+          <h4 class="text-xs font-bold text-[var(--text-muted)] uppercase tracking-wider" data-i18n="optSize">الحجم</h4>
+          <div id="opt-size-choices" class="grid grid-cols-2 gap-2"></div>
+        </div>
+
+        <!-- Milk -->
+        <div id="opt-group-milk" class="space-y-2">
+          <h4 class="text-xs font-bold text-[var(--text-muted)] uppercase tracking-wider" data-i18n="optMilk">نوع الحليب</h4>
+          <div id="opt-milk-choices" class="grid grid-cols-3 gap-2"></div>
+        </div>
+
+        <!-- Sugar -->
+        <div id="opt-group-sugar" class="space-y-2">
+          <h4 class="text-xs font-bold text-[var(--text-muted)] uppercase tracking-wider" data-i18n="optSugar">مستوى السكر</h4>
+          <div id="opt-sugar-choices" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+        </div>
+
+        <!-- Extra Shot -->
+        <div id="opt-group-shot" class="space-y-2">
+          <h4 class="text-xs font-bold text-[var(--text-muted)] uppercase tracking-wider" data-i18n="optExtras">إضافات خاصة</h4>
+          <button type="button" id="opt-extra-shot-btn" class="opt-chip w-full flex items-center justify-between">
+            <span id="opt-extra-shot-label">شوت إسبريسو إضافي</span>
+            <span class="font-bold tabular-nums text-[var(--copper)]">+5 ر.س</span>
+          </button>
+        </div>
+
+        <!-- Notes -->
+        <div class="space-y-2">
+          <label for="modal-notes-input" class="block text-xs font-bold text-[var(--text-muted)] uppercase tracking-wider" data-i18n="optNotes">ملاحظات للباريستا</label>
+          <input id="modal-notes-input" type="text" class="w-full h-10 px-3.5 rounded-xl bg-[var(--bg-surface)] border border-[var(--border)] focus:border-[var(--copper)] focus:outline-none text-sm text-[var(--text)]" data-i18n-placeholder="notesPlaceholder" placeholder="مثال: ثلج أقل، بدون رغوة كثيفة..." />
+        </div>
+      </div>
+
+      <!-- Sticky Footer with Qty & Add Button -->
+      <div class="p-4 sm:p-5 border-t border-[var(--border)] bg-[var(--bg-elevated)] flex items-center gap-3">
+        <div class="flex items-center gap-1 rounded-full bg-[var(--bg-surface)] border border-[var(--border)] p-1">
+          <button id="modal-qty-minus" class="w-8 h-8 rounded-full flex items-center justify-center hover:bg-[var(--bg-sand)] font-bold text-lg" aria-label="Decrease">−</button>
+          <span id="modal-qty-val" class="w-7 text-center text-sm font-bold tabular-nums">1</span>
+          <button id="modal-qty-plus" class="w-8 h-8 rounded-full flex items-center justify-center hover:bg-[var(--bg-sand)] font-bold text-lg" aria-label="Increase">+</button>
+        </div>
+        <button id="modal-add-btn" class="btn-copper flex-1 h-11 rounded-full text-sm font-bold flex items-center justify-between px-5">
+          <span data-i18n="addToCartBtn">إضافة إلى السلة</span>
+          <span id="modal-calc-price" class="tabular-nums">0 ر.س</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== CART SLIDE-OVER DRAWER ==================== -->
+  <div id="cart-backdrop" class="backdrop-fade fixed inset-0 z-[80]"></div>
+  <aside id="cart-drawer" class="cart-drawer fixed top-0 bottom-0 end-0 z-[90] w-full max-w-md bg-[var(--bg-elevated)] border-s border-[var(--border)] shadow-[var(--shadow-lg)] flex flex-col">
+    <div class="px-5 py-4 border-b border-[var(--border)] flex items-center justify-between">
+      <h2 class="text-lg font-bold text-[var(--text)]" data-i18n="cartTitle">سلة الطلب</h2>
+      <button id="cart-close-btn" class="w-9 h-9 rounded-full bg-[var(--bg-surface)] hover:bg-[var(--bg-sand)] flex items-center justify-center transition-colors" aria-label="Close Cart">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+
+    <div class="flex-1 overflow-y-auto p-5 space-y-5">
+      <div id="cart-items-list" class="space-y-3"></div>
+      <div id="cart-empty-state" class="py-12 text-center">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-[var(--bg-surface)] text-[var(--text-muted)] flex items-center justify-center mb-3">
+          <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <path d="M16 10a4 4 0 0 1-8 0"></path>
+          </svg>
+        </div>
+        <h3 class="text-sm font-bold text-[var(--text)]" data-i18n="cartEmptyTitle">سلتك فارغة حالياً</h3>
+        <p class="text-xs text-[var(--text-muted)] mt-1" data-i18n="cartEmptySub">أضف قهوتك المختصة أو المخبوزات الطازجة لتبدأ الطلب.</p>
+      </div>
+
+      <!-- Checkout Details -->
+      <div id="cart-checkout-fields" class="hidden space-y-4 pt-4 border-t border-[var(--border)]">
+        <div>
+          <p class="text-xs font-bold text-[var(--text-muted)] mb-2" data-i18n="orderTypeLabel">طريقة الاستلام</p>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" data-otype="dine_in" class="otype-btn opt-chip selected text-xs" data-i18n="dineIn">داخل المقهى (طاولة)</button>
+            <button type="button" data-otype="takeaway" class="otype-btn opt-chip text-xs" data-i18n="takeaway">استلام سفري (بيجر)</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div id="cart-table-wrap">
+            <label for="cart-table-input" class="block text-xs font-semibold text-[var(--text-muted)] mb-1.5" data-i18n="tableNumberLabel">رقم الطاولة</label>
+            <input id="cart-table-input" type="number" min="1" max="50" value="1" class="w-full h-10 px-3 rounded-xl bg-[var(--bg-surface)] border border-[var(--border)] focus:border-[var(--copper)] focus:outline-none text-sm font-bold tabular-nums text-[var(--text)]" />
+          </div>
+          <div>
+            <label for="cart-name-input" class="block text-xs font-semibold text-[var(--text-muted)] mb-1.5" data-i18n="customerNameLabel">الاسم (اختياري)</label>
+            <input id="cart-name-input" type="text" class="w-full h-10 px-3 rounded-xl bg-[var(--bg-surface)] border border-[var(--border)] focus:border-[var(--copper)] focus:outline-none text-sm text-[var(--text)]" data-i18n-placeholder="customerNamePlaceholder" placeholder="ليتم مناداتك بلطف" />
+          </div>
+        </div>
+
+        <div>
+          <label for="cart-notes-input" class="block text-xs font-semibold text-[var(--text-muted)] mb-1.5" data-i18n="orderNotesLabel">ملاحظة على الطلب</label>
+          <textarea id="cart-notes-input" rows="2" class="w-full p-3 rounded-xl bg-[var(--bg-surface)] border border-[var(--border)] focus:border-[var(--copper)] focus:outline-none text-sm text-[var(--text)] resize-none" data-i18n-placeholder="orderNotesPlaceholder" placeholder="أي تفاصيل إضافية للباريستا..."></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- Drawer Footer -->
+    <div id="cart-footer" class="hidden p-5 border-t border-[var(--border)] bg-[var(--bg-elevated)] space-y-3">
+      <div class="flex items-center justify-between text-xs text-[var(--text-muted)]">
+        <span data-i18n="vatIncluded">شامل ضريبة القيمة المضافة 15%</span>
+        <span id="cart-subtotal-text" class="tabular-nums font-medium">0 ر.س</span>
+      </div>
+      <div class="flex items-center justify-between">
+        <span class="text-base font-bold text-[var(--text)]" data-i18n="total">الإجمالي</span>
+        <span id="cart-total-text" class="text-xl font-extrabold text-[var(--copper)] tabular-nums">0 ر.س</span>
+      </div>
+      <button id="cart-submit-btn" class="btn-copper w-full h-12 rounded-full text-sm font-bold flex items-center justify-center gap-2">
+        <span data-i18n="submitOrder">إرسال الطلب وتشغيل البيجر</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ==================== FULL-SCREEN GOLDEN PULSE PAGER ALERT ==================== -->
+  <div id="ready-alert-overlay" class="ready-alert-overlay items-center justify-center p-6 text-center" role="alertdialog" aria-modal="true">
+    <div class="max-w-sm w-full flex flex-col items-center">
+      <div class="ready-pulse-orb w-44 h-44 rounded-full bg-gradient-to-br from-[#E4B570] to-[#C87D55] text-[#14110F] flex flex-col items-center justify-center shadow-2xl mb-8">
+        <span class="text-xs font-extrabold tracking-[0.26em] font-display opacity-80">OTRA</span>
+        <span id="ready-overlay-number" class="text-5xl font-extrabold font-display tabular-nums mt-0.5">#101</span>
+      </div>
+      <h2 class="text-3xl sm:text-4xl font-extrabold text-[#F7F3EE] mb-2" data-i18n="readyOverlayBadge">طلبك جاهز الآن!</h2>
+      <p class="text-base text-[#E6DDD3] mb-9" data-i18n="readyOverlaySub">تفضل لاستلام طلبك من كاونتر أوترا</p>
+      <button id="btn-acknowledge-ready" class="w-full py-4 rounded-full bg-[#F7F3EE] text-[#14110F] font-extrabold text-base hover:bg-[#E6DDD3] transition-colors shadow-xl" data-i18n="pagerAcknowledge">
+        استلمت الإشعار — في طريقي!
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== BARISTA QR POPUP MODAL ==================== -->
+  <div id="qr-modal-backdrop" class="backdrop-fade fixed inset-0 z-[100] flex items-center justify-center p-4">
+    <div id="qr-modal-sheet" class="modal-sheet w-full max-w-sm rounded-[2rem] bg-[#14110F] border border-[#C87D55]/40 p-6 text-center shadow-[var(--shadow-lg)]">
+      <p class="font-display font-extrabold tracking-[0.28em] text-[#F7F3EE] text-lg">OTRA PAGER</p>
+      <p id="qr-modal-order-label" class="text-sm font-bold text-[#D4A15C] mt-1 mb-5">OTRA #101</p>
+      <div id="qr-modal-canvas" class="qr-preview-box inline-block bg-[#FFFDFB] p-4 rounded-2xl shadow-lg"></div>
+      <p id="qr-modal-url" class="text-[11px] font-mono text-[#93877D] mt-4 break-all"></p>
+      <div class="flex gap-2 mt-5">
+        <button id="qr-modal-download" class="btn-copper flex-1 py-2.5 rounded-full text-xs font-bold" data-i18n="qrDownloadBtn">تحميل البطاقة (PNG)</button>
+        <button id="qr-modal-close" class="px-5 py-2.5 rounded-full bg-white/10 hover:bg-white/20 text-[#F7F3EE] text-xs font-bold transition-colors">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST CONTAINER ==================== -->
+  <div id="toast-container" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-[110] flex flex-col items-center gap-2 pointer-events-none"></div>
+
+  <!-- Supabase JS v2 & QRCode.js (loaded before app modules) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <!-- Application Modules -->
+  <script src="./js/config.js"></script>
+  <script src="./js/data.js"></script>
+  <script src="./js/audio.js"></script>
+  <script src="./js/supabase-client.js"></script>
+  <script src="./js/qr-studio.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>

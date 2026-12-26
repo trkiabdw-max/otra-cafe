@@ -1,0 +1,517 @@
+/* ============================================================================
+   OTRA (أوترا) — Design System & Framer-Inspired Micro-Interactions
+   Palette: Espresso (#14110F), Cream (#F7F3EE), Sand (#E6DDD3), Copper (#C87D55)
+   ============================================================================ */
+
+:root {
+  /* Light Theme Tokens */
+  --bg: #F7F3EE;
+  --bg-elevated: #FFFDFB;
+  --bg-surface: #EFE8DF;
+  --bg-sand: #E6DDD3;
+  --bg-glass: rgba(247, 243, 238, 0.78);
+  --bg-glass-strong: rgba(255, 253, 251, 0.90);
+
+  --text: #14110F;
+  --text-secondary: #5C524B;
+  --text-muted: #84786F;
+
+  --border: rgba(20, 17, 15, 0.09);
+  --border-strong: rgba(20, 17, 15, 0.16);
+
+  --copper: #C87D55;
+  --copper-hover: #B56B44;
+  --copper-soft: rgba(200, 125, 85, 0.13);
+  --copper-glow: rgba(200, 125, 85, 0.28);
+
+  --gold: #D4A15C;
+  --success: #2F7D57;
+  --success-soft: rgba(47, 125, 87, 0.14);
+  --amber: #C47F2D;
+  --amber-soft: rgba(196, 127, 45, 0.14);
+
+  --shadow-sm: 0 2px 10px rgba(20, 17, 15, 0.05);
+  --shadow-md: 0 12px 32px rgba(20, 17, 15, 0.08);
+  --shadow-lg: 0 24px 64px rgba(20, 17, 15, 0.14);
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-tactile: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+html.dark {
+  --bg: #14110F;
+  --bg-elevated: #1C1815;
+  --bg-surface: #231E1B;
+  --bg-sand: #2C2521;
+  --bg-glass: rgba(20, 17, 15, 0.78);
+  --bg-glass-strong: rgba(28, 24, 21, 0.90);
+
+  --text: #F7F3EE;
+  --text-secondary: #C8BEB4;
+  --text-muted: #93877D;
+
+  --border: rgba(247, 243, 238, 0.09);
+  --border-strong: rgba(247, 243, 238, 0.18);
+
+  --copper: #D18961;
+  --copper-hover: #DE9770;
+  --copper-soft: rgba(209, 137, 97, 0.16);
+  --copper-glow: rgba(209, 137, 97, 0.34);
+
+  --gold: #E4B570;
+  --success: #52B788;
+  --success-soft: rgba(82, 183, 136, 0.16);
+  --amber: #E9A751;
+  --amber-soft: rgba(233, 167, 81, 0.16);
+
+  --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.28);
+  --shadow-md: 0 14px 36px rgba(0, 0, 0, 0.38);
+  --shadow-lg: 0 28px 72px rgba(0, 0, 0, 0.56);
+}
+
+/* Base Reset & Typography */
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--bg);
+  color: var(--text);
+}
+
+body {
+  margin: 0;
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: 'IBM Plex Sans Arabic', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  overflow-x: hidden;
+  transition: background-color 0.35s var(--ease-spring), color 0.35s var(--ease-spring);
+  -webkit-font-smoothing: antialiased;
+}
+
+[dir="ltr"] body {
+  font-family: 'Plus Jakarta Sans', 'IBM Plex Sans Arabic', system-ui, -apple-system, sans-serif;
+}
+
+.font-display {
+  font-family: 'Plus Jakarta Sans', 'IBM Plex Sans Arabic', sans-serif;
+  letter-spacing: -0.025em;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle organic grain overlay for warm espresso tactile depth */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 0.028;
+  background-image: radial-gradient(var(--text) 0.55px, transparent 0.55px);
+  background-size: 3px 3px;
+}
+
+/* Glassmorphism Surfaces */
+.glass-header {
+  background: var(--bg-glass);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  border-bottom: 1px solid var(--border);
+}
+
+.glass-sticky {
+  background: var(--bg-glass);
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  border-bottom: 1px solid var(--border);
+}
+
+.surface-card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.32s var(--ease-spring), border-color 0.25s ease, box-shadow 0.32s var(--ease-spring), background-color 0.3s ease;
+}
+
+.surface-card:hover {
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-md);
+}
+
+/* Tactile Menu Card Motion */
+.menu-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1.5rem;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.38s var(--ease-spring), box-shadow 0.38s var(--ease-spring), border-color 0.28s ease;
+  cursor: pointer;
+}
+
+.menu-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-md);
+  border-color: rgba(200, 125, 85, 0.36);
+}
+
+.menu-card:active {
+  transform: translateY(-1px) scale(0.985);
+}
+
+.menu-card .card-img {
+  transition: transform 0.65s var(--ease-spring);
+}
+
+.menu-card:hover .card-img {
+  transform: scale(1.06);
+}
+
+/* Buttons */
+.btn-copper {
+  background: var(--copper);
+  color: #FFFDFB;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  transition: transform 0.22s var(--ease-tactile), background-color 0.2s ease, box-shadow 0.25s ease;
+}
+
+.btn-copper:hover {
+  background: var(--copper-hover);
+  box-shadow: 0 10px 26px var(--copper-glow);
+}
+
+.btn-copper:active {
+  transform: scale(0.965);
+}
+
+.btn-ghost {
+  background: var(--bg-surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s var(--ease-tactile);
+}
+
+.btn-ghost:hover {
+  background: var(--bg-sand);
+  border-color: var(--border-strong);
+}
+
+.btn-ghost:active {
+  transform: scale(0.965);
+}
+
+/* Category Pills */
+.cat-pill {
+  white-space: nowrap;
+  padding: 0.55rem 1.1rem;
+  border-radius: 9999px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  background: transparent;
+  border: 1px solid transparent;
+  transition: all 0.25s var(--ease-spring);
+}
+
+.cat-pill:hover {
+  color: var(--text);
+  background: var(--bg-surface);
+}
+
+.cat-pill.active {
+  color: #FFFDFB;
+  background: var(--text);
+  border-color: var(--text);
+  box-shadow: 0 4px 14px rgba(20, 17, 15, 0.18);
+}
+
+html.dark .cat-pill.active {
+  color: #14110F;
+  background: #F7F3EE;
+  border-color: #F7F3EE;
+}
+
+/* Hide scrollbars cleanly for horizontal category strip */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Modal & Drawer Transitions */
+.backdrop-fade {
+  background: rgba(10, 8, 7, 0.62);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.28s var(--ease-spring);
+}
+
+.backdrop-fade.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.modal-sheet {
+  transform: translateY(28px) scale(0.97);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.36s var(--ease-spring), opacity 0.28s ease;
+}
+
+.modal-sheet.open {
+  transform: translateY(0) scale(1);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.cart-drawer {
+  transform: translateX(100%);
+  transition: transform 0.4s var(--ease-spring);
+}
+
+[dir="rtl"] .cart-drawer {
+  transform: translateX(-100%);
+}
+
+.cart-drawer.open {
+  transform: translateX(0);
+}
+
+/* Floating Cart Bar */
+.floating-cart {
+  transform: translateY(130%);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.42s var(--ease-spring), opacity 0.3s ease;
+}
+
+.floating-cart.visible {
+  transform: translateY(0);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* View Entrance Animation */
+@keyframes viewFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.view-enter {
+  animation: viewFadeUp 0.45s var(--ease-spring) both;
+}
+
+.stagger-item {
+  opacity: 0;
+  animation: viewFadeUp 0.5s var(--ease-spring) forwards;
+}
+
+/* Live Pulse Beacon */
+@keyframes softBeacon {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.45);
+    opacity: 0.45;
+  }
+}
+
+.beacon-dot {
+  animation: softBeacon 2s ease-in-out infinite;
+}
+
+/* Digital Pager Ripples */
+@keyframes pagerRipple {
+  0% {
+    transform: scale(0.82);
+    opacity: 0.65;
+  }
+  100% {
+    transform: scale(1.75);
+    opacity: 0;
+  }
+}
+
+.pager-ring {
+  position: absolute;
+  inset: -14px;
+  border-radius: 9999px;
+  border: 2px solid var(--copper);
+  animation: pagerRipple 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  pointer-events: none;
+}
+
+.pager-ring.delay {
+  animation-delay: 1.2s;
+}
+
+.pager-ring.ready {
+  border-color: var(--gold);
+  animation-duration: 1.35s;
+}
+
+/* Full-screen Golden Pulse Overlay when Order is READY */
+@keyframes goldenPulseScreen {
+  0%, 100% {
+    box-shadow: inset 0 0 80px rgba(212, 161, 92, 0.25);
+    background-color: rgba(20, 17, 15, 0.90);
+  }
+  50% {
+    box-shadow: inset 0 0 180px rgba(228, 181, 112, 0.55);
+    background-color: rgba(38, 28, 16, 0.94);
+  }
+}
+
+@keyframes goldenBadgeBounce {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(228, 181, 112, 0.65);
+  }
+  50% {
+    transform: scale(1.045);
+    box-shadow: 0 0 0 28px rgba(228, 181, 112, 0);
+  }
+}
+
+.ready-alert-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  animation: goldenPulseScreen 1.6s ease-in-out infinite;
+}
+
+.ready-alert-overlay.active {
+  display: flex;
+}
+
+.ready-pulse-orb {
+  animation: goldenBadgeBounce 1.5s ease-in-out infinite;
+}
+
+/* Progress line for 3-step tracker */
+.step-connector {
+  position: relative;
+  height: 2px;
+  flex: 1;
+  background: var(--border-strong);
+  overflow: hidden;
+  border-radius: 9999px;
+}
+
+.step-connector-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--copper), var(--gold));
+  transition: width 0.6s var(--ease-spring);
+}
+
+/* Toast notifications */
+@keyframes toastSlide {
+  from { opacity: 0; transform: translate(-50%, 16px) scale(0.95); }
+  to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+}
+
+.toast-item {
+  animation: toastSlide 0.3s var(--ease-spring) forwards;
+}
+
+/* Option pills inside Customization Modal */
+.opt-chip {
+  padding: 0.65rem 0.9rem;
+  border-radius: 0.9rem;
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+  color: var(--text);
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: all 0.2s var(--ease-spring);
+  cursor: pointer;
+}
+
+.opt-chip:hover {
+  border-color: var(--border-strong);
+}
+
+.opt-chip.selected {
+  border-color: var(--copper);
+  background: var(--copper-soft);
+  color: var(--text);
+  box-shadow: 0 0 0 1px var(--copper);
+}
+
+/* QR Code Container Styling */
+.qr-preview-box canvas,
+.qr-preview-box img {
+  display: block;
+  margin: 0 auto;
+  border-radius: 0.75rem;
+}
+
+/* Status badge styles */
+.status-received {
+  background: var(--copper-soft);
+  color: var(--copper);
+}
+.status-preparing {
+  background: var(--amber-soft);
+  color: var(--amber);
+}
+.status-ready {
+  background: var(--success-soft);
+  color: var(--success);
+}
+.status-completed {
+  background: var(--bg-surface);
+  color: var(--text-muted);
+}
+
+/* Responsive hero mask */
+.hero-scrim {
+  background: linear-gradient(
+    to top,
+    rgba(20, 17, 15, 0.92) 0%,
+    rgba(20, 17, 15, 0.56) 52%,
+    rgba(20, 17, 15, 0.28) 100%
+  );
+}
+
+html:not(.dark) .hero-scrim {
+  background: linear-gradient(
+    to top,
+    rgba(20, 17, 15, 0.88) 0%,
+    rgba(20, 17, 15, 0.45) 55%,
+    rgba(20, 17, 15, 0.20) 100%
+  );
+}
+
+/* Custom sleek scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 9999px;
+}
