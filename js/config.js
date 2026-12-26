@@ -50,8 +50,8 @@
 
 window.OTRA_CONFIG = {
   // 👇 PASTE YOUR SUPABASE CREDENTIALS HERE
-  SUPABASE_URL: 'YOUR_SUPABASE_URL',
-  SUPABASE_ANON_KEY: 'YOUR_SUPABASE_ANON_KEY',
+  SUPABASE_URL: 'https://eqpvdrkfvewkzvrcbavo.supabase.co/rest/v1/',
+  SUPABASE_ANON_KEY: 'sb_secret_hkcZJd4XX4BVD-l6jAlHuQ_zHsdyYcw',
 
   // Brand & Store Metadata
   STORE_NAME_EN: 'OTRA',
